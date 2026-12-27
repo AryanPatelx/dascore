@@ -50,7 +50,7 @@ _SAMPLE_TYPE_DTYPE_MAP = {
     "d": "float64",
     "t": "S1",
 }
-_SEED_CHARS = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+_SEED_CHARS = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
 _SEED_CHARS_WITH_SPACE = _SEED_CHARS + b" "
 
 
@@ -440,12 +440,14 @@ def _detect_mseed_v2_header(header: bytes) -> bool:
         return False
     if header[7] not in (0, 32):
         return False
-    if not _is_seed_code(header[8:13]):
+    station = header[8:13]
+    if station.strip() and not _is_seed_code(station):
         return False
     channel = header[15:18].rstrip(b" ")
     if channel and not _is_seed_code(channel, allow_space=False):
         return False
-    if not _is_seed_code(header[18:20]):
+    network = header[18:20]
+    if network.strip() and not _is_seed_code(network):
         return False
     # The numbers are big-endian or, as some writers store them, little-endian.
     return any(_v2_numbers_valid(header, order) for order in "><")

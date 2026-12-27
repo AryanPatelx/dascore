@@ -1244,10 +1244,8 @@ class TestMiniSeedUtils:
             ("sequence", b"A00001"),
             ("record_type", b"X"),
             ("reserved", b"X"),
-            ("station", b"     "),
             ("channel", b"H F"),
             ("channel", b" Z "),
-            ("network", b"  "),
             ("year", bytes.fromhex("0700")),
             ("data_offset", bytes.fromhex("002f")),
             ("sample_count", bytes.fromhex("0000")),
@@ -1269,6 +1267,22 @@ class TestMiniSeedUtils:
         }
         header[slices[field]] = value
         assert not mseed_utils._detect_mseed_v2_header(header)
+
+    @pytest.mark.parametrize(
+        "field,value",
+        (
+            ("station", b"     "),
+            ("station", b"aaa  "),
+            ("network", b"  "),
+            ("network", b"xx"),
+        ),
+    )
+    def test_detect_mseed_v2_header_accepts_blank_and_lowercase_codes(self, field, value):
+        """Blank and lowercase station or network codes are still MiniSEED 2."""
+        header = _mseed_v2_header()
+        slices = {"station": slice(8, 13), "network": slice(18, 20)}
+        header[slices[field]] = value
+        assert mseed_utils._detect_mseed_v2_header(header)
 
     def test_detect_mseed_v2_header_rejects_short_header(self):
         """Truncated fixed headers are not MiniSEED 2."""
